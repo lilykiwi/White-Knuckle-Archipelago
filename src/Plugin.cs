@@ -1359,8 +1359,16 @@ public partial class Plugin : BaseUnityPlugin
     }
 
     //Prevents any scores from being uploaded to steam
-    [HarmonyPatch(typeof(SteamManager))]
-    class PatchSteamUpload { }
+    [HarmonyPatch(typeof(SteamManager.SteamLeaderboardApi), "PlaceScore")]
+    class PatchSteamUpload
+    {
+        static bool Prefix(ref Task<(bool, Task)> __result)
+        {
+            // the game awaits this, so hand back a finished "nothing uploaded" result
+            __result = Task.FromResult((false, Task.CompletedTask));
+            return false;
+        }
+    }
 
     [HarmonyPatch]
     class PatchRoomSpawnChances

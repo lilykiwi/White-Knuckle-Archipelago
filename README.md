@@ -46,10 +46,10 @@ Open the console with `shift` + `~`.
 You need the .NET SDK and White Knuckle. If the game is not in the default Steam folder on `C:`, set a `GameDir` environment variable to the folder with `White Knuckle.exe`.
 
 ```powershell
-dotnet build WKRando.csproj -c Debug
+dotnet build WKRando.csproj -c Release
 ```
 
-The mod is `bin\Debug\netstandard2.1\WKRando.dll`. To install it you also need the `Assets` folder (as `BepInEx\plugins\WKRando\Assets`) and `Archipelago.MultiClient.Net.dll`, found in `%USERPROFILE%\.nuget\packages\archipelago.multiclient.net\6.7.1\lib\netstandard2.0`.
+The mod is `bin\Release\netstandard2.1\WKRando.dll`. Use `-c Debug` instead for a build with extra `Trace` logging, which can fill the log quickly. To install it you also need the `Assets` folder (as `BepInEx\plugins\WKRando\Assets`) and `Archipelago.MultiClient.Net.dll`, found in `%USERPROFILE%\.nuget\packages\archipelago.multiclient.net\6.7.1\lib\netstandard2.0`.
 
 ## Testing
 

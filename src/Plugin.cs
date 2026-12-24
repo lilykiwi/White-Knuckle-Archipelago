@@ -188,9 +188,9 @@ public partial class Plugin : BaseUnityPlugin
                             - level.spawnPosition.position
                         );
                     //Log the position to see what it is
-                    //Logger.LogInfo($"Player Position: {ENT_Player.playerObject.lastPlayerPosition} \n " +
-                    //               $"Room Position: {level.spawnPosition.position}\n" +
-                    //               $"Difference: {relPos}");
+                    Trace($"Player Position: {ENT_Player.playerObject.lastPlayerPosition} \n " +
+                        $"Room Position: {level.spawnPosition.position}\n" +
+                        $"Difference: {relPos}");
                     if (relativeBlock.y != 0 && relPos.y > relativeBlock.y)
                     {
                         ENT_Player.playerObject.vel.y = 0;
@@ -411,7 +411,7 @@ public partial class Plugin : BaseUnityPlugin
 
         static bool Prefix(UI_CapsuleButton __instance)
         {
-            //Logger.LogInfo(__instance.name);
+            Trace(__instance.name);
             if (APItems.ModeUnlocks.TryGetValue(__instance.name, out var flag))
             {
                 if (
@@ -450,7 +450,7 @@ public partial class Plugin : BaseUnityPlugin
         [HarmonyPatch("GetAchievementValue")]
         static void Prefix(CL_AchievementManager __instance, object[] __args, ref bool __result)
         {
-            Logger.LogInfo($"Checking Achievement: {(string)__args[0]}");
+            Trace($"Checking Achievement: {(string)__args[0]}");
             __result = true;
         }
     }
@@ -483,8 +483,8 @@ public partial class Plugin : BaseUnityPlugin
         [HarmonyPatch("HasActiveFlag")]
         static bool Prefix(object[] __args, ref bool __result)
         {
-            //if ((string)__args[0] != _lastFlag)
-            //    Logger.LogInfo($"Checking for flag {__args[0]}");
+            if ((string)__args[0] != _lastFlag)
+                Trace($"Checking for flag {__args[0]}");
             _lastFlag = (string)__args[0];
             if (((string)__args[0])[..3] == "ACH" || flags.Contains((string)__args[0]))
             {
@@ -756,7 +756,7 @@ public partial class Plugin : BaseUnityPlugin
         [HarmonyPatch(typeof(ProgressionUnlock), "CheckUnlock")]
         static bool Prefix(ProgressionUnlock __instance, ref bool __result)
         {
-            //Logger.LogInfo("CheckUnlock: " + __instance.name);
+            Trace("CheckUnlock: " + __instance.name);
             bool state = APItems.ProgressionUnlocks[__instance.id];
             __instance.state = state;
             if (CL_GameManager.gMan != null)
@@ -769,7 +769,7 @@ public partial class Plugin : BaseUnityPlugin
         [HarmonyPrefix]
         static bool Prefix(CL_ProgressionManager __instance, ref bool __result, object[] __args)
         {
-            //Logger.LogInfo("HasProgressionUnlock: " + (string)__args[0]);
+            Trace("HasProgressionUnlock: " + (string)__args[0]);
             __result =
                 CL_ProgressionManager.progressionDict != null
                 && CL_ProgressionManager.progressionDict.ContainsKey((string)__args[0])
@@ -820,11 +820,11 @@ public partial class Plugin : BaseUnityPlugin
         [HarmonyPatch("Start")]
         static void Postfix(App_Unlocker __instance)
         {
-            /*Logger.LogInfo(__instance.authorizationTitle);
-            Logger.LogInfo(__instance.flagOnUnlock);
-            Logger.LogInfo(__instance.saveFlagOnUnlock);
-            Logger.LogInfo(__instance.window.file.fileInfo.data);*/
-            //Above commented out loggers are for testing, maybe they'll add another one in the future
+            Trace(__instance.authorizationTitle);
+            Trace(__instance.flagOnUnlock);
+            Trace(__instance.saveFlagOnUnlock);
+            Trace(__instance.window.file.fileInfo.data);
+            //Above loggers are for testing, maybe they'll add another one in the future
 
             __instance.password =
                 "impossible passcode uwu you can't unlock this no matter what you do!";
@@ -846,7 +846,7 @@ public partial class Plugin : BaseUnityPlugin
     {
         static bool Prefix(Trinket __instance, ref bool __result)
         {
-            Logger.LogInfo(__instance.name);
+            Trace(__instance.name);
             if (APItems.TrinketUnlocks.TryGetValue(__instance.name, out var unlock))
             {
                 __result = APOptions.EnableAllTrinkets || unlock;
@@ -925,7 +925,7 @@ public partial class Plugin : BaseUnityPlugin
     {
         static void Prefix(CL_GameManager __instance)
         {
-            //Logger.LogInfo("Door: " + __instance.name);
+            Trace("Door: " + __instance.name);
             //return WorldLoader.instance.GetCurrentLevel().GetLevel().levelName != "Campaign_Interlude_Diver_To_Nest_SafeArea_01";
         }
     }
@@ -936,11 +936,11 @@ public partial class Plugin : BaseUnityPlugin
     {
         static bool Prefix(CL_Button __instance)
         {
-            Logger.LogInfo("Button: " + __instance.name);
+            Trace("Button: " + __instance.name);
             bool ret = true;
             string currLvl = WorldLoader.instance.GetCurrentLevel().GetLevel().levelName;
             int reg = APItems.ProgressiveRegions;
-            Logger.LogInfo("Current Progressive Region Count: " + reg);
+            Trace("Current Progressive Region Count: " + reg);
 
             if (
                 reg < 1
@@ -1451,13 +1451,8 @@ public partial class Plugin : BaseUnityPlugin
     {
         static void Prefix(SpawnTable.SpawnSettings __instance)
         {
-            //if(__instance.useFlags)
-            //Logger.LogInfo($"Spawntable name:{__instance.unlockName} Checks blacklist: {__instance.flagBlacklist.Join()} Checks Whitelist: {__instance.flagWhitelist.Join()}");
+            if (__instance.useFlags)
+                Trace($"Spawntable name:{__instance.unlockName} Checks blacklist: {__instance.flagBlacklist.Join()} Checks Whitelist: {__instance.flagWhitelist.Join()}");
         }
     }
-
-    // contains all information that will be written to in the client
-    // stored in the datastorage path in a json format
-    // C:\Users\X\AppData\LocalLow\Dark Machine\White Knuckle\Archipelago\ClientOptions.json
-    // file only appears if its detected to be missing during awake
 }

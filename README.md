@@ -41,11 +41,43 @@ Open the console with `shift` + `~`.
 | `changeclientoptions`                | Change client settings, such as deathlink or free disk vendors      |
 | `resetclientoptions`                 | Go back to the settings from your YAML                              |
 
-## Known issues
+## Building
 
-- Reconnecting can grant some items twice, such as roaches and facility credits
-- `Global: Perk Oversupply` does nothing yet
+You need the .NET SDK and White Knuckle installed in the default Steam folder on `C:`.
+
+```powershell
+dotnet build WKRando.csproj -c Debug
+```
+
+The mod is `bin\Debug\netstandard2.1\WKRando.dll`. To install it you also need the `Assets` folder (as `BepInEx\plugins\WKRando\Assets`) and `Archipelago.MultiClient.Net.dll`, found in `%USERPROFILE%\.nuget\packages\archipelago.multiclient.net\6.7.1\lib\netstandard2.0`.
+
+## Testing
+
+You need Python 3 and Archipelago 0.6.7 installed in `C:\ProgramData\Archipelago`.
+
+Check that the mod handles every item and location id:
+
+```powershell
+python tests/check_ids.py
+```
+
+Package the APWorld into `custom_worlds`, replacing any copy already there:
+
+```powershell
+python tests/build_apworld.py
+```
+
+Then generate test worlds across the goal and mode options:
+
+```powershell
+python tests/generate_worlds.py
+```
+
+These tests don't run the game.
 
 ## Help
 
-If something breaks, send `BepInEx\LogOutput.log`, copied before you launch the game again.
+If something breaks, [open an issue](../../issues/new) and attach:
+
+- the game log, `BepInEx\LogOutput.log`, copied before you launch the game again
+- the APWorld log from whoever generated the world, the newest `Generate` file in `C:\ProgramData\Archipelago\logs`

@@ -4,3 +4,8 @@ obj/
 
 # rider settings
 .idea/
+
+# test output
+tests/out/
+tests/players/
+tests/*.apworld

@@ -43,7 +43,7 @@ Open the console with `shift` + `~`.
 
 ## Building
 
-You need the .NET SDK and White Knuckle installed in the default Steam folder on `C:`.
+You need the .NET SDK and White Knuckle. If the game is not in the default Steam folder on `C:`, set a `GameDir` environment variable to the folder with `White Knuckle.exe`.
 
 ```powershell
 dotnet build WKRando.csproj -c Debug

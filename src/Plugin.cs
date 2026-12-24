@@ -1362,25 +1362,6 @@ public partial class Plugin : BaseUnityPlugin
     [HarmonyPatch(typeof(SteamManager))]
     class PatchSteamUpload { }
 
-    [HarmonyPatch(typeof(M_Level), "GetSpawnChance")]
-    class PatchRoomSpawnChancesOld
-    {
-        static void Postfix(M_Level __instance, ref float __result)
-        {
-            //if (__instance.spawnSettings.useProgressionUnlock)
-            //{
-            //    Logger.LogInfo($"Room {__instance.levelName} checking for unlock: {__instance.spawnSettings.unlockName}");
-            //}
-            // TryGetValue so rooms the mod doesn't know yet don't crash generation
-            if (
-                APItems.RoomNameToAP.TryGetValue(__instance.levelName, out long id)
-                && APItems.SentLocations.Contains(id)
-            )
-                return;
-            __result *= ClientOptions.UnsentRoomWeightMultiplier;
-        }
-    }
-
     [HarmonyPatch]
     class PatchRoomSpawnChances
     {
@@ -1445,7 +1426,7 @@ public partial class Plugin : BaseUnityPlugin
             float spawnChance = SSettings.GetEffectiveSpawnChance();
             if (
                 APItems.RoomNameToAP.TryGetValue(level.levelName, out long l)
-                && APItems.SentLocations.Contains(l)
+                && !APItems.SentLocations.Contains(l)
             )
             {
                 spawnChance *= ClientOptions.UnsentRoomWeightMultiplier;

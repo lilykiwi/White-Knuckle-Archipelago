@@ -3,6 +3,7 @@ bin/
 obj/
 
 # rider settings
+*.user
 .idea/
 
 # test output

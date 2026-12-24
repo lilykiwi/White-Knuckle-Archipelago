@@ -136,7 +136,8 @@ public class APItems
         {
             var vals = APtoFullFacilityUpgrade[id].Split(" ");
             FacilityDict[vals[0]][vals[1]] = true;
-            Facility.onPurchaseUpgrade();
+            // nothing listens outside the facility menu, so skip if empty
+            Facility.onPurchaseUpgrade?.Invoke();
         }
         //Progression Unlock (Rooms/Perks/Vendors)
         else if (0xACFFFFF >= id & id >= 0xAC00000)
@@ -242,7 +243,7 @@ public class APItems
         [0xAA11005] = "CAMPAIGN_INTERLUDE_01 UPG_Ration_T2",
         [0xAA11006] = "CAMPAIGN_INTERLUDE_01 UPG_ATM",
         [0xAA11007] = "CAMPAIGN_INTERLUDE_01 UPG_Vendor_T1_01",
-        [0xAA11008] = "CAMPAIGN_INTERLUDE_01 UPG_Vendor_T2_02",
+        [0xAA11008] = "CAMPAIGN_INTERLUDE_01 UPG_Vendor_T2_01",
         
         [0xAA12000] = "CAMPAIGN_INTERLUDE_02 UPG_Recycler", 
         [0xAA12001] = "CAMPAIGN_INTERLUDE_02 UPG_ItemLocker_01",
@@ -268,7 +269,7 @@ public class APItems
         [0xAA14005] = "CAMPAIGN_INTERLUDE_04 UPG_Wine_T1",
         [0xAA14006] = "CAMPAIGN_INTERLUDE_04 UPG_ATM",
         [0xAA14007] = "CAMPAIGN_INTERLUDE_04 UPG_Vendor_T2_01",
-        [0xAA14008] = "CAMPAIGN_INTERLUDE_04 UPG_MunitionsPrinter",
+        [0xAA14008] = "CAMPAIGN_INTERLUDE_04 UPG_MunitionPrinter",
         
         [0xAA15000] = "CAMPAIGN_INTERLUDE_05 UPG_ItemLocker_01",
         [0xAA15001] = "CAMPAIGN_INTERLUDE_05 UPG_ItemLocker_02",

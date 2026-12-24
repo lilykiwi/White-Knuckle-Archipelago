@@ -960,6 +960,7 @@ public class Plugin : BaseUnityPlugin
                     APOptions.ShowScoutedItemNames);
             for (int i = 0; i < upgradeNames.Count; i++)
             {
+                if (descriptions[i] == null) continue; // nothing came back for this one
                 if (!_nameToScoutedItem.TryGetValue(upgradeNames[i], out ScoutedItemInfo info))
                     _nameToScoutedItem.Add(upgradeNames[i], descriptions[i]);
                 else if (info != descriptions[i])
@@ -1232,7 +1233,9 @@ public class Plugin : BaseUnityPlugin
         static void Prefix(CL_GameManager __instance)
         {
             //TODO: Check what the gametype actually does
-            if (ArchipelagoClient.Connected && CL_GameManager.gameType == "campaign")
+            // only the Final goal needs a win, other goals trigger by reaching their area
+            if (ArchipelagoClient.Connected && CL_GameManager.gameType == "campaign"
+                && APOptions.GoalArea == "M6_Core_Outro_Eraser_01")
             {
                 ArchipelagoClient.Goal();
             }
@@ -1392,6 +1395,7 @@ public class Plugin : BaseUnityPlugin
 
             for (int i = 0; i < upgradeNames.Count; i++)
             {
+                if (descriptions[i] == null) continue; // nothing came back for this one
                 if (!_nameToScoutedItem.TryGetValue(upgradeNames[i], out ScoutedItemInfo info))
                     _nameToScoutedItem.Add(upgradeNames[i], descriptions[i]);
                 else if (info != descriptions[i])
@@ -1544,19 +1548,24 @@ public class Plugin : BaseUnityPlugin
             //{
             //    Logger.LogInfo($"Room {__instance.levelName} checking for unlock: {__instance.spawnSettings.unlockName}");
             //}
-            foreach (long l in APItems.SentLocations)
-            {
-                if (APItems.RoomNameToAP[__instance.levelName] == l)
-                    return;
-            }
+            // TryGetValue so rooms the mod doesn't know yet don't crash generation
+            if (APItems.RoomNameToAP.TryGetValue(__instance.levelName, out long id) && APItems.SentLocations.Contains(id))
+                return;
             __result *= ClientOptions.UnsentRoomWeightMultiplier;
             
         }
     }
 
-    [HarmonyPatch(typeof(M_Subregion), "<GetGenerationLevels>g__RefillPoolIfEmpty|38_1")]
+    [HarmonyPatch]
     class PatchRoomSpawnChances
     {
+        // find it by name, the number on the end changes with game updates
+        static MethodBase TargetMethod()
+        {
+            return AccessTools.GetDeclaredMethods(typeof(M_Subregion))
+                .Single(m => m.Name.Contains("g__RefillPoolIfEmpty"));
+        }
+
         static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             return new CodeMatcher(instructions).MatchForward(false,

@@ -242,8 +242,11 @@ public class ArchipelagoClient
                 CheckReceivedItems();
                 CheckLocationsToSend();
             }
-            catch 
+            catch (Exception e)
             {
+                // say why, instead of dropping the connection silently
+                Plugin.Logger.LogError(e.ToString());
+                CommandConsole.Log("AP error, disconnected: " + e.Message);
                 _ = Disconnect();
             }
             
@@ -304,6 +307,8 @@ public class ArchipelagoClient
     {
         if (_goaled)
             return;
+        // record when and where, so early goals can be traced
+        Plugin.Logger.LogInfo("Sending goal. Goal area: " + Plugin.APOptions.GoalArea + Environment.NewLine + Environment.StackTrace);
         _session.SetGoalAchieved();
         _goaled = true;
     }
@@ -315,7 +320,8 @@ public class ArchipelagoClient
             try
             {
                 _session.Locations.CompleteLocationChecksAsync(_locationsToSend.ToArray());
-                List<long> locationsToSend = _locationsToSend;
+                // a real copy, or clearing the queue empties this too
+                List<long> locationsToSend = new List<long>(_locationsToSend);
                 _locationsToSend.Clear();
                 foreach (long l in locationsToSend)
                 {
@@ -339,28 +345,27 @@ public class ArchipelagoClient
 
     private static async Task ShowSentItemPopup(List<long> locationsToSend)
     {
-        Dictionary<long, ScoutedItemInfo> infos = await _session.Locations.ScoutLocationsAsync(_locationsToSend.ToArray());
+        Dictionary<long, ScoutedItemInfo> infos = await _session.Locations.ScoutLocationsAsync(locationsToSend.ToArray());
         foreach (long l in locationsToSend)
         {
-            if (infos[l].Player.Name != Plugin.ClientOptions.User && !Connecting)
+            if (infos.ContainsKey(l) && infos[l].Player.Name != Plugin.ClientOptions.User && !Connecting)
                 CL_ProgressionManager.ShowUnlockPopup(
                     APItems.SpriteFromPath($"WKRando/Assets/Archipelago_{
+                        // items can have more than one flag
                         infos[l].Flags switch {
-                            ItemFlags.None => "Filler_Icon",
-                            ItemFlags.Advancement => "Progression_Icon",
-                            ItemFlags.NeverExclude => "Icon",
-                            ItemFlags.Trap => "Trap_Icon",
-                            _ => throw new ArgumentOutOfRangeException() }
+                            var x when x.HasFlag(ItemFlags.Advancement) => "Progression_Icon",
+                            var x when x.HasFlag(ItemFlags.Trap) => "Trap_Icon",
+                            var x when x.HasFlag(ItemFlags.NeverExclude) => "Icon",
+                            _ => "Filler_Icon" }
                     }.png"), 
                     "Sent Item:", 
                     $"{infos[l].ItemDisplayName} for {infos[l].Player} from {infos[l].LocationDisplayName}", 
                     infos[l].Flags switch
                     {
-                        ItemFlags.None => new Color(0.2f,0.2f,0.2f),
-                        ItemFlags.Advancement => new Color(0.5f,0.5f,0f),
-                        ItemFlags.NeverExclude => new Color(0.3f,0f,0.5f),
-                        ItemFlags.Trap => new Color(0.5f,0f,0f),
-                        _ => throw new ArgumentOutOfRangeException()
+                        var x when x.HasFlag(ItemFlags.Advancement) => new Color(0.5f,0.5f,0f),
+                        var x when x.HasFlag(ItemFlags.Trap) => new Color(0.5f,0f,0f),
+                        var x when x.HasFlag(ItemFlags.NeverExclude) => new Color(0.3f,0f,0.5f),
+                        _ => new Color(0.2f,0.2f,0.2f)
                     });
         }
     }
@@ -437,8 +442,11 @@ public class ArchipelagoClient
 
     public static async Task<List<ScoutedItemInfo>> ScoutItemDescriptionFromID(long[] ids, bool hint)
     {
-        Dictionary<long, ScoutedItemInfo> scouted = await _session.Locations.ScoutLocationsAsync(hint, ids);
-        return scouted.Values.ToList();
+        // only ask about locations that exist in this world
+        long[] known = ids.Where(id => _session.Locations.AllLocations.Contains(id)).ToArray();
+        Dictionary<long, ScoutedItemInfo> scouted = await _session.Locations.ScoutLocationsAsync(hint, known);
+        // same order as ids, null where there's no result
+        return ids.Select(id => scouted.TryGetValue(id, out ScoutedItemInfo info) ? info : null).ToList();
     }
 
     public static void SetClientOptions(string[] args)

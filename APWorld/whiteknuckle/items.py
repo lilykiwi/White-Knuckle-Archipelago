@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 ITEM_NAME_TO_ID = {
     "Interlude Ascent: Bazaar Access": 0xAA10000,
     "Global: Perk Reroll": 0xAA10009,
-    "Global: Perk Oversupply": 0xAA100010,
+    "Global: Perk Oversupply": 0xAA10010,
 
     "I1: Recycler Upgrade": 0xAA11000,
     "I1: Sector Maintenance": 0xAA11001,

@@ -28,6 +28,8 @@ public class APItems
             //All other global upgrades are either overridden or inconsequential
             ["UPG_Global_Bazaar_I2"] = false,
             ["UPG_Global_PerkRefresh"] = false,
+            // second biomod reroll, only granted by its item
+            ["UPG_Global_PerkRefresh_T2"] = false,
             ["UPG_Global_GrapplePiton"] = false
         },
         ["CAMPAIGN_INTERLUDE_01"] = new ()
@@ -132,7 +134,7 @@ public class APItems
         }
         
         //Facility
-        if (0xAAFFFFF >= id & id >= 0xAA11000 || id == 0xAA10000 || id == 0xAA10009)
+        if (0xAAFFFFF >= id & id >= 0xAA11000 || id == 0xAA10000 || id == 0xAA10009 || id == 0xAA10010)
         {
             var vals = APtoFullFacilityUpgrade[id].Split(" ");
             FacilityDict[vals[0]][vals[1]] = true;

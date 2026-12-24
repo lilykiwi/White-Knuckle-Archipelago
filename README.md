@@ -1,37 +1,51 @@
 # White Knuckle Archipelago
 
-This mod is an archipelago implementation for White Knuckle.  
-WARNING: This is still in active beta development, expect some minor issues to be present.
+An [Archipelago](https://archipelago.gg) multiworld mod for White Knuckle.
+
+This is a fork of [Makshime's mod](https://github.com/Makshime/White-Knuckle-Archipelago), updated for newer game versions. It is in beta, and the latest fixes have had little testing in game.
 
 ## What is randomized?
-Locations:
+
+**Locations**
 - Entering unique rooms
-- Purchasing Facility Upgrades
+- Buying facility upgrades
 - Challenge mode medals
 
-Items:
-- Progressive buff perks that are the basis for logic
-- Progressive perk machines that allow you to access the respective region's perks
-- Progressive trinket slots
-- Trinket unlocks
+**Items**
+- Progressive buff perks (the basis for logic)
+- Progressive perk machines, which unlock each region's perks
+- Progressive trinket slots and trinket unlocks
 - Room progression unlocks
-- Individual access for each challenge mode
-- Access to the Training Sector
+- Access to each challenge mode and the Training Sector
 - Facility upgrades
-- Roaches, starting roaches, and facility credits are filler
+- Filler: roaches, starting roaches and facility credits
 
-## How do i use this mod?
+## Install
 
-After installing the mod, you also will need the APWorld found on [the GitHub releases page](https://github.com/Makshime/White-Knuckle-Archipelago/releases), installing it through the standard procedure for custom APWorlds. You then can create a custom YAML using the Options Creator in the Archipelago Launcher.  
-Once loaded, you can connect using the "connect" command in the console (Opened with shift + ~)
-You can also change the client side options (such as deathlink or free disk vendors) using the changeclientoptions command
+1. Install [BepInEx 5.4.23.6](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6) (win x64) into the folder with `White Knuckle.exe`, then launch the game once and close it.
+2. Download the mod zip from the [releases page](../../releases) and extract it into `BepInEx\plugins`.
+3. Whoever generates the multiworld also needs `whiteknuckle.apworld` from the same release, installed like any custom APWorld.
+4. Create your YAML with the Options Creator in the Archipelago Launcher.
 
-### Other Commands
-disconnect - disconnects from the Archipelago Server.  
-say - Sends the following message to the server client.
+Use the mod and APWorld from the same release.
 
-## Known Issues
-- Disconnecting and reconnecting repeatedly will grant the roach and facility credit items again
+## Playing
 
+Open the console with `shift` + `~`.
 
-You can find me in the Archipelago Discord in the White Knuckle Post of the #future-game-design forum, or on the White Knuckle Discord as @ConcreteConsumer
+| Command                              | What it does                                                        |
+| ------------------------------------ | ------------------------------------------------------------------- |
+| `connect <server> <name> [password]` | Connect to a server. With no arguments it reuses your last details. |
+| `disconnect`                         | Disconnect from the server                                          |
+| `say <message>`                      | Send a message to the server                                        |
+| `changeclientoptions`                | Change client settings, such as deathlink or free disk vendors      |
+| `resetclientoptions`                 | Go back to the settings from your YAML                              |
+
+## Known issues
+
+- Reconnecting can grant some items twice, such as roaches and facility credits
+- `Global: Perk Oversupply` does nothing yet
+
+## Help
+
+If something breaks, send `BepInEx\LogOutput.log`, copied before you launch the game again.

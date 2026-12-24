@@ -19,7 +19,7 @@ using Color = UnityEngine.Color;
 
 namespace WKRando;
 
-public class ArchipelagoClient
+public static class ArchipelagoClient
 {
     private static ArchipelagoSession _session = ArchipelagoSessionFactory.CreateSession(
         "localhost",
@@ -561,11 +561,5 @@ public class ArchipelagoClient
         {
             Deathlinkservice.EnableDeathLink();
         }
-    }
-
-    public event DeathLinkService.DeathLinkReceivedHandler OnDeathLinkReceived
-    {
-        add { }
-        remove { }
     }
 }

@@ -7,7 +7,7 @@ using Color = UnityEngine.Color;
 
 namespace WKRando;
 
-public class APItems
+public static class APItems
 {
     public static int ProgressiveRegions;
     public static int ProgressivePerkUnlocks;

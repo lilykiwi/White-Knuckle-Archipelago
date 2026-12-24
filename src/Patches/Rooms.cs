@@ -245,61 +245,31 @@ public partial class Plugin
     [HarmonyPatch(typeof(CL_Button), "Interact", [])]
     class PatchFacilityButtons
     {
+        // (room, button) -> progressive region count needed to press it
+        private static readonly Dictionary<(string, string), int> RegionLocks = new()
+        {
+            [("Campaign_Interlude_Silo_To_Pipeworks_01", "Button.002")] = 1,
+            [("Campaign_Interlude_Sink_To_Pipeworks_01", "Prop_Button_02_Switch.01")] = 1,
+            [("M3_Habitation_Shaft_Intro", "Prop_Button_03_Door")] = 2,
+            [("Campaign_Interlude_Chute_To_Habitation", "Prop_Button_04")] = 2,
+            [("Campaign_Interlude_Habitation_To_Abyss_01", "Prop_Button_03.01")] = 3,
+            [("Campaign_Interlude_Abyss_To_Nest_01_SafeArea", "Prop_Button_03")] = 4,
+        };
+
         static bool Prefix(CL_Button __instance)
         {
             Trace("Button: " + __instance.name);
-            bool ret = true;
             string currLvl = WorldLoader.instance.GetCurrentLevel().GetLevel().levelName;
             int reg = APItems.ProgressiveRegions;
             Trace("Current Progressive Region Count: " + reg);
 
-            if (
-                reg < 1
-                && (
-                    currLvl == "Campaign_Interlude_Silo_To_Pipeworks_01"
-                        && __instance.name == "Button.002"
-                    || currLvl == "Campaign_Interlude_Sink_To_Pipeworks_01"
-                        && __instance.name == "Prop_Button_02_Switch.01"
-                )
-            )
-            {
-                ret = false;
-            }
+            if (!RegionLocks.TryGetValue((currLvl, __instance.name), out int needed) || reg >= needed)
+                return true;
 
-            if (
-                reg < 2
-                && (
-                    currLvl == "M3_Habitation_Shaft_Intro"
-                        && __instance.name == "Prop_Button_03_Door"
-                    || currLvl == "Campaign_Interlude_Chute_To_Habitation"
-                        && __instance.name == "Prop_Button_04"
-                )
-            )
-            {
-                ret = false;
-            }
-
-            if (
-                reg < 3
-                && currLvl == "Campaign_Interlude_Habitation_To_Abyss_01"
-                && __instance.name == "Prop_Button_03.01"
-            )
-            {
-                ret = false;
-            }
-
-            ret =
-                !(
-                    reg < 4 & currLvl == "Campaign_Interlude_Abyss_To_Nest_01_SafeArea"
-                    && __instance.name == "Prop_Button_03"
-                ) && ret;
-            if (!ret)
-            {
-                CL_GameManager.gMan.uiMan.header.ShowText(
-                    $"You have a progressive region count of {reg}"
-                );
-            }
-            return ret;
+            CL_GameManager.gMan.uiMan.header.ShowText(
+                $"You have a progressive region count of {reg}"
+            );
+            return false;
         }
     }
 
@@ -316,41 +286,30 @@ public partial class Plugin
 
         static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
-            return new CodeMatcher(instructions)
-                .MatchForward(
-                    false,
-                    new CodeMatch(OpCodes.Callvirt),
-                    new CodeMatch(OpCodes.Ldfld),
-                    new CodeMatch(OpCodes.Ldarg_1),
-                    new CodeMatch(OpCodes.Ldc_I4_1),
-                    new CodeMatch(OpCodes.Ldc_R4)
-                )
-                .Advance(1)
-                .RemoveInstruction()
-                .ThrowIfInvalid("Could not find matching code for M_Subregion RefillPoolIfEmpty")
-                .Advance(1)
-                .RemoveInstructions(2)
-                .SetInstruction(
-                    CodeInstruction.Call(typeof(PatchRoomSpawnChances), nameof(PatchedRandomCheck))
-                )
-                //Repeats the actions again
-                .MatchForward(
-                    false,
-                    new CodeMatch(OpCodes.Callvirt),
-                    new CodeMatch(OpCodes.Ldfld),
-                    new CodeMatch(OpCodes.Ldarg_1),
-                    new CodeMatch(OpCodes.Ldc_I4_1),
-                    new CodeMatch(OpCodes.Ldc_R4)
-                )
-                .Advance(1)
-                .RemoveInstruction()
-                .ThrowIfInvalid("Could not find matching code for M_Subregion RefillPoolIfEmpty")
-                .Advance(1)
-                .RemoveInstructions(2)
-                .SetInstruction(
-                    CodeInstruction.Call(typeof(PatchRoomSpawnChances), nameof(PatchedRandomCheck))
-                )
-                .InstructionEnumeration();
+            var matcher = new CodeMatcher(instructions);
+            // the game rolls for a room in two places, swap both for our check
+            for (int i = 0; i < 2; i++)
+            {
+                matcher
+                    .MatchForward(
+                        false,
+                        new CodeMatch(OpCodes.Callvirt),
+                        new CodeMatch(OpCodes.Ldfld),
+                        new CodeMatch(OpCodes.Ldarg_1),
+                        new CodeMatch(OpCodes.Ldc_I4_1),
+                        new CodeMatch(OpCodes.Ldc_R4)
+                    )
+                    .Advance(1)
+                    .RemoveInstruction()
+                    .ThrowIfInvalid("Could not find matching code for M_Subregion RefillPoolIfEmpty")
+                    .Advance(1)
+                    .RemoveInstructions(2)
+                    .SetInstruction(
+                        CodeInstruction.Call(typeof(PatchRoomSpawnChances), nameof(PatchedRandomCheck))
+                    );
+            }
+
+            return matcher.InstructionEnumeration();
         }
 
         public static bool PatchedRandomCheck(M_Level level, ref PcgRandom rng)

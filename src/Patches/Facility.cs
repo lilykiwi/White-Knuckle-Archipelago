@@ -52,36 +52,21 @@ public partial class Plugin
                     )
                 )
                 {
-                    switch (scoutedItem.Flags)
+                    var (color, label, kind, icon) = scoutedItem.Flags switch
                     {
-                        case ItemFlags.Advancement:
-                            __instance.tooltip.tip =
-                                $"<color=blue>Progression Item</color>\n{ToDescription(scoutedItem, flag, "progression")}";
-                            __instance.icon.sprite = APItems.SpriteFromPath(
-                                "WKRando/Assets/Archipelago_Progression_Icon.png"
-                            );
-                            break;
-                        case ItemFlags.NeverExclude:
-                            __instance.tooltip.tip =
-                                $"<color=purple>Useful Item</color>\n{ToDescription(scoutedItem, flag, "useful")}";
-                            __instance.icon.sprite = APItems.SpriteFromPath(
-                                "WKRando/Assets/Archipelago_Icon.png"
-                            );
-                            break;
-                        case ItemFlags.None:
-                            __instance.tooltip.tip =
-                                $"<color=grey>Filler Item</color>\n{ToDescription(scoutedItem, flag, "filler")}";
-                            __instance.icon.sprite = APItems.SpriteFromPath(
-                                "WKRando/Assets/Archipelago_Filler_Icon.png"
-                            );
-                            break;
-                        case ItemFlags.Trap:
-                            __instance.tooltip.tip =
-                                $"<color=red>Trap Item</color>\n{ToDescription(scoutedItem, flag, "a trap")}";
-                            __instance.icon.sprite = APItems.SpriteFromPath(
-                                "WKRando/Assets/Archipelago_Trap_Icon.png"
-                            );
-                            break;
+                        ItemFlags.Advancement => ("blue", "Progression", "progression", "Progression_Icon"),
+                        ItemFlags.NeverExclude => ("purple", "Useful", "useful", "Icon"),
+                        ItemFlags.None => ("grey", "Filler", "filler", "Filler_Icon"),
+                        ItemFlags.Trap => ("red", "Trap", "a trap", "Trap_Icon"),
+                        _ => default,
+                    };
+                    if (color != null)
+                    {
+                        __instance.tooltip.tip =
+                            $"<color={color}>{label} Item</color>\n{ToDescription(scoutedItem, flag, kind)}";
+                        __instance.icon.sprite = APItems.SpriteFromPath(
+                            $"WKRando/Assets/Archipelago_{icon}.png"
+                        );
                     }
 
                     __instance.purchasedRoot.SetActive(

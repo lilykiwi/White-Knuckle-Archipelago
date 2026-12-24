@@ -116,6 +116,13 @@ public partial class Plugin
             );
         }
 
+        // same message to the log file and the in game console
+        private static void Announce(string message)
+        {
+            Logger.LogInfo(message);
+            CommandConsole.Log(message);
+        }
+
         private static void ChangeClientSettings(string[] args)
         {
             for (int i = 0; i < args.Length - 1; i++)
@@ -129,8 +136,7 @@ public partial class Plugin
                             if (args[i + 1] == "amnesty")
                             {
                                 ClientOptions.DeathlinkAmnesty = Convert.ToInt32(args[i + 2]);
-                                Logger.LogInfo($"setting deathlink amnesty to {args[i + 2]}");
-                                CommandConsole.Log($"setting deathlink amnesty to {args[i + 2]}");
+                                Announce($"setting deathlink amnesty to {args[i + 2]}");
                             }
                             else
                             {
@@ -138,45 +144,39 @@ public partial class Plugin
                                 {
                                     ClientOptions.EnableDeathlink();
                                 }
-                                else if (!Convert.ToBoolean(args[i + 1]))
+                                else
                                 {
                                     ClientOptions.DisableDeathlink();
                                 }
 
-                                Logger.LogInfo($"Setting Deathlink to {args[i + 1]}");
-                                CommandConsole.Log($"Setting Deathlink to {args[i + 1]}");
+                                Announce($"Setting Deathlink to {args[i + 1]}");
                             }
 
                             break;
 
                         case "deathlink_amnesty":
                             ClientOptions.DeathlinkAmnesty = Convert.ToInt32(args[i + 1]);
-                            Logger.LogInfo($"Setting Deathlink-amnesty to {args[i + 1]}");
-                            CommandConsole.Log($"Setting Deathlink-amnesty to {args[i + 1]}");
+                            Announce($"Setting Deathlink-amnesty to {args[i + 1]}");
                             break;
 
                         case "free_disk_vendors":
                             ClientOptions.FreeDiskVendors = Convert.ToBoolean(args[i + 1]);
-                            Logger.LogInfo($"Setting Free-disk-vendors to {args[i + 1]}");
-                            CommandConsole.Log($"Setting Free-disk-vendors to {args[i + 1]}");
+                            Announce($"Setting Free-disk-vendors to {args[i + 1]}");
                             break;
 
                         case "unlock_all_endless":
                             ClientOptions.UnlockAllEndlessModes = Convert.ToBoolean(args[i + 1]);
-                            Logger.LogInfo($"Setting Unlock-all-endless to {args[i + 1]}");
-                            CommandConsole.Log($"Setting Unlock-all-endless to {args[i + 1]}");
+                            Announce($"Setting Unlock-all-endless to {args[i + 1]}");
                             break;
 
                         case "unlock_all_challenge":
                             APOptions.ChallengesEnabled = Convert.ToBoolean(args[i + 1]);
-                            Logger.LogInfo($"Setting Unlock-all-challenge to {args[i + 1]}");
-                            CommandConsole.Log($"Setting Unlock-all-challenge to {args[i + 1]}");
+                            Announce($"Setting Unlock-all-challenge to {args[i + 1]}");
                             break;
 
                         case "set_unsent_room_weights":
                             ClientOptions.UnsentRoomWeightMultiplier = float.Parse(args[i + 1]);
-                            Logger.LogInfo($"Setting Unseen-room-weights to {args[i + 1]}");
-                            CommandConsole.Log($"Setting Unseen-room-weights to {args[i + 1]}");
+                            Announce($"Setting Unseen-room-weights to {args[i + 1]}");
                             break;
                     }
                 }

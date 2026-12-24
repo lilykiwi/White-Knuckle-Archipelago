@@ -34,7 +34,7 @@ for n,i in items.items():
         if i not in mode: bad.append((n,hex(i),'no mode entry: CRASH'))
     elif i not in cases: bad.append((n,hex(i),'does nothing'))
 sendable = set(vals('RoomNameToAP').values()) | set(vals('FullFacilityUpgradetoAP').values()) | set(vals('ChallengeMedaltoAPID').values())
-extra = {int(x,16) for f in (r/'src').glob('*.cs') for x in re.findall(r'TryQueueLocation\((0[xX][0-9A-Fa-f]+)', f.read_text(encoding='utf-8-sig'))}
+extra = {int(x,16) for f in (r/'src').rglob('*.cs') for x in re.findall(r'TryQueueLocation\((0[xX][0-9A-Fa-f]+)', f.read_text(encoding='utf-8-sig'))}
 dupn = [k for k in keys('RoomNameToAP') if keys('RoomNameToAP').count(k)>1]
 print('items:', len(items), ' locations:', len(locs))
 print('item problems:'); [print('  ',*b) for b in bad]

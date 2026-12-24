@@ -1068,14 +1068,7 @@ public static class APItems
         texture.LoadImage(
             File.ReadAllBytes(
                 Path.Combine(
-#if RELEASE
-                    Path.Combine(
-                        BepInEx.Paths.PluginPath,
-                        "ConcreteConsumer-WhiteKnuckleArchipelago"
-                    )
-#else
                     BepInEx.Paths.PluginPath
-#endif
                     ,
                     localPath
                 )

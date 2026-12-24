@@ -47,11 +47,7 @@ public static class CustomPerks
         };
         Texture2D texture = new Texture2D(256, 256);
         var p = Path.Combine(
-#if RELEASE
-            Path.Combine(BepInEx.Paths.PluginPath, "ConcreteConsumer-WhiteKnuckleArchipelago")
-#else
             Paths.PluginPath
-#endif
             ,
             "WKRando\\Assets\\Archipelago_Perk.png"
         );
@@ -105,14 +101,7 @@ public static class CustomPerks
         texture1.LoadImage(
             File.ReadAllBytes(
                 Path.Combine(
-#if RELEASE
-                    Path.Combine(
-                        BepInEx.Paths.PluginPath,
-                        "ConcreteConsumer-WhiteKnuckleArchipelago"
-                    )
-#else
                     BepInEx.Paths.PluginPath
-#endif
                     ,
                     "WKRando\\Assets\\Broken_Archipelago_Perk.png"
                 )
@@ -146,14 +135,7 @@ public static class CustomPerks
         texture2.LoadImage(
             File.ReadAllBytes(
                 Path.Combine(
-#if RELEASE
-                    Path.Combine(
-                        BepInEx.Paths.PluginPath,
-                        "ConcreteConsumer-WhiteKnuckleArchipelago"
-                    )
-#else
                     BepInEx.Paths.PluginPath
-#endif
                     ,
                     "WKRando\\Assets\\Archipelago_Amnesty_Perk.png"
                 )

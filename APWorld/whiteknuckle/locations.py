@@ -52,7 +52,7 @@ LOCATION_NAME_TO_ID = {
     "I4: Wine Vendor": 0xAA14005,
     "I4: ATM Install": 0xAA14006,
     "I4: Vendor Upgrade": 0xAA14007,
-    "I4: Munitions Printer": 0xAA14008
+    "I4: Munitions Printer": 0xAA14008,
     
     "I5: Locker 1": 0xAA15000,
     "I5: Locker 2": 0xAA15001,
@@ -130,8 +130,8 @@ LOCATION_NAME_TO_ID = {
     "Pipeworks: Drainage 02": 0xAB20001,
     "Pipeworks: Drainage 05": 0xAB20002,
     "Pipeworks: Drainage 07": 0xAB20003,
-    "Pipeworks: Waste Heap 01": 0xAB20100
-    "Pipeworks: Waste Heap 02": 0xAB20101
+    "Pipeworks: Waste Heap 01": 0xAB20100,
+    "Pipeworks: Waste Heap 02": 0xAB20101,
     "Pipeworks: Pipe Organ 02": 0xAB20200,
     "Pipeworks: Pipe Organ 05": 0xAB20201,
     "Pipeworks: Pipe Organ 06": 0xAB20202,
@@ -195,11 +195,11 @@ LOCATION_NAME_TO_ID = {
     "Habitation: Delta Labs 07": 0xAB31202,
     "Habitation: Delta Labs 08": 0xAB31203,
     #Habitation 2
-    "Habitation: Delta Labs 09"] = 0xAB32200,
-    "Habitation: Delta Labs 12"] = 0xAB32201,
+    "Habitation: Delta Labs 09": 0xAB32200,
+    "Habitation: Delta Labs 12": 0xAB32201,
     #Habitation 3
-    "Habitation: Delta Labs 10"] = 0xAB33200,
-    "Habitation: Delta Labs 11"] = 0xAB33201,
+    "Habitation: Delta Labs 10": 0xAB33200,
+    "Habitation: Delta Labs 11": 0xAB33201,
     
     #Abyss
     "Abyss: Entrance": 0xAB40000,
@@ -275,25 +275,25 @@ LOCATION_NAME_TO_ID = {
     "Training Sector: Sector Mastery 01": 0xAB8000B,
     "Training Sector: Sector Mastery 02": 0xAB8000C,
     
-    "Rotten Duct: 01": 0xAB90000
-    "Rotten Duct: 02": 0xAB90001
-    "Rotten Duct: 03": 0xAB90003
-    "Rotten Duct: 04": 0xAB90004
-    "Rotten Duct: 05": 0xAB90005
-    "Rotten Duct: Inter": 0xAB90006
+    "Rotten Duct: 01": 0xAB90000,
+    "Rotten Duct: 02": 0xAB90001,
+    "Rotten Duct: 03": 0xAB90003,
+    "Rotten Duct: 04": 0xAB90004,
+    "Rotten Duct: 05": 0xAB90005,
+    "Rotten Duct: Inter": 0xAB90006,
     
-    "Hadal Diver: Head": 0xABA0000
-    "Hadal Diver: Small Segment 01": 0xABA0001
-    "Hadal Diver: Small Segment 02": 0xABA0002
-    "Hadal Diver: Small Segment 03": 0xABA0003
-    "Hadal Diver: Small Segment 04": 0xABA0004
-    "Hadal Diver: Small Segment 05": 0xABA0005
-    "Hadal Diver: Small Segment 06": 0xABA0006
-    "Hadal Diver: Small Segment 07": 0xABA0007
-    "Hadal Diver: Small Segment 08": 0xABA0008
-    "Hadal Diver: Big Segment 01": 0xABA0010
-    "Hadal Diver: Big Segment 02": 0xABA0011
-    "Hadal Diver: Big Segment 03": 0xABA0012
+    "Hadal Diver: Head": 0xABA0000,
+    "Hadal Diver: Small Segment 01": 0xABA0001,
+    "Hadal Diver: Small Segment 02": 0xABA0002,
+    "Hadal Diver: Small Segment 03": 0xABA0003,
+    "Hadal Diver: Small Segment 04": 0xABA0004,
+    "Hadal Diver: Small Segment 05": 0xABA0005,
+    "Hadal Diver: Small Segment 06": 0xABA0006,
+    "Hadal Diver: Small Segment 07": 0xABA0007,
+    "Hadal Diver: Small Segment 08": 0xABA0008,
+    "Hadal Diver: Big Segment 01": 0xABA0010,
+    "Hadal Diver: Big Segment 02": 0xABA0011,
+    "Hadal Diver: Big Segment 03": 0xABA0012,
 
     #Core
     "Core: Machine Interrupt 01": 0xABB0000,
@@ -482,10 +482,10 @@ def create_regular_locations(world: WKWorld) -> None:
             ]), WKLocation
         )
 
-    s = [f"Silos: Deep Storage {i:02d}" for i in range(1,22)] + ["Silos: Deep Storage 23", "Silos: Deep Storage 24", "Silos: Deep Storage 26", "Silos: Deep Storage 30"]
-    deep_storage.add_locations(get_location_names_with_ids(), WKLocation)
+    s = [f"Silos: Deep Storage {i:02d}" for i in range(1,22) if i != 18] + ["Silos: Deep Storage 23", "Silos: Deep Storage 24", "Silos: Deep Storage 26", "Silos: Deep Storage 30"]
+    deep_storage.add_locations(get_location_names_with_ids(s), WKLocation)
     shattered_chambers.add_locations(get_location_names_with_ids([f"Silos: Shattered Chambers {i:02d}" for i in range(1,16)]), WKLocation)
-    s = [f"Silos: Air Exchange {i:02d}" for i in range(1,14)] + ["Silos: Air Exchange 15", "Silos: Air Exchange 17"]
+    s = [f"Silos: Air Exchange {i:02d}" for i in range(1,13)] + ["Silos: Air Exchange 15", "Silos: Air Exchange 17"]
     air_exchange.add_locations(get_location_names_with_ids(s), WKLocation)
     sink.add_locations(get_ids_with_location_names(list(range(0xAB60000, 0xAB60005))), WKLocation)
 
@@ -493,8 +493,8 @@ def create_regular_locations(world: WKWorld) -> None:
         chute.add_locations(get_ids_with_location_names(list(range(0xAB70000, 0xAB70008))), WKLocation)
         drainage_system.add_locations(get_location_names_with_ids([f"Pipeworks: Drainage {i:02d}" for i in range(1,15)]), WKLocation)
         waste_heap.add_locations(get_location_names_with_ids([f"Pipeworks: Waste Heap {i:02d}" for i in range(1,7)]), WKLocation)
-        pipe_organ.add_locations(get_location_names_with_ids([f"Pipeworks: Pipe Organ {i:02d}" for i in range(1,13)]), WKLocation)
-        pipe_organ.add_locations(get_location_names_with_ids(range(0xAB24000, 0xAB24006)
+        pipe_organ.add_locations(get_location_names_with_ids([f"Pipeworks: Pipe Organ {i:02d}" for i in range(1,12)]), WKLocation)
+        pipe_organ.add_locations(get_location_names_with_ids([f"Pipeworks: Organism {i:02d}" for i in range(1,7)]), WKLocation)
         interlude_1_locations = get_location_names_with_ids(
                         ["I1: Recycler Upgrade",
                          "I1: Sector Maintenance",
@@ -537,6 +537,12 @@ def create_regular_locations(world: WKWorld) -> None:
     if world.options.Goal_Region > 3:
         s = [f"Abyss: Transit {i:02d}" for i in range(1,7)]  
         transit.add_locations(get_location_names_with_ids(s), WKLocation)
+        # these rooms were listed with ids but never added to an area
+        transit.add_locations(get_location_names_with_ids(["Abyss: Entrance"]), WKLocation)
+        gardens.add_locations(get_location_names_with_ids(["Abyss: Exit"]), WKLocation)
+        diver.add_locations(get_location_names_with_ids(
+            ["Hadal Diver: Head"] + [f"Hadal Diver: Small Segment {i:02d}" for i in range(1,9)] +
+            [f"Hadal Diver: Big Segment {i:02d}" for i in range(1,4)]), WKLocation)
         handle.add_locations(get_ids_with_location_names([0xAB40200,0xAB41200]), WKLocation)
         gardens.add_locations(get_location_names_with_ids([f"Abyss: Hanging Gardens {i:02d}" for i in range(1, 7)]), WKLocation)
         interlude_3.add_locations(
@@ -570,9 +576,9 @@ def create_regular_locations(world: WKWorld) -> None:
     
     if world.options.Goal_Region > 5:
         core_1.add_locations(get_location_names_with_ids(
-            ["Core: Stress Test Intro" + "Core: Stress Test I 01", "Core: Stress Test I 02" + "Core: Machine Interrupt Intro"] + 
+            ["Core: Stress Test Intro", "Core: Stress Test I 01", "Core: Stress Test I 02", "Core: Machine Interrupt Intro"] + 
             [f"Core: Machine Interrupt {i:02d}" for i in range(1,5)] + 
-            ["Abyss: Machine Interrupt Electric 02", "Abyss: Machine Interrupt Electric 03", "Abyss: Machine Interrupt Electric 05"]
+            ["Core: Machine Interrupt Electric 02", "Core: Machine Interrupt Electric 03", "Core: Machine Interrupt Electric 05"]
           ), WKLocation
         )
         core_2.add_locations(get_location_names_with_ids(
@@ -584,14 +590,14 @@ def create_regular_locations(world: WKWorld) -> None:
             ["Core: Stress Test III"]
           ), WKLocation
         )
-        interlude_5.add_locations(get_location_names_with_ids(
+        interlude_5.add_locations(get_location_names_with_ids([
             "I5: Locker 1",
             "I5: Locker 2",
             "I5: Ration Vendor 1",
             "I5: Ration Vendor 2",
             "I5: ATM",
             "I5: Vendor Upgrade",
-            "I5: Munitions Printer"
+            "I5: Munitions Printer"]
           ), WKLocation
         )
         

@@ -7,6 +7,12 @@ from rule_builder.rules import Has, HasAll, Rule, HasAllCounts
 if TYPE_CHECKING:
     from .world import WKWorld
 
+def set_if_present(world, name, rule) -> None:
+    # low goals leave later rooms out of the world, so skip rules for those
+    if any(loc.name == name for loc in world.multiworld.get_locations(world.player)):
+        world.set_rule(world.get_location(name), rule)
+
+
 def set_all_rules(world: WKWorld) -> None:
 
     set_all_entrance_rules(world)
@@ -76,6 +82,9 @@ def set_all_entrance_rules(world: WKWorld) -> None:
 
     if world.options.Goal_Region > 2:
         world.set_rule(i2_to_h1, Has("Progressive Region", 2))
+        # side route: needs its access item, and the client blocks its exit without region 3
+        world.set_rule(world.get_entrance("Interlude 2 to Duct"), Has("Progressive Region", 2) & Has("Rotten Ducts Access"))
+        world.set_rule(world.get_entrance("Duct to Interlude 3"), Has("Progressive Region", 3))
         world.set_rule(h2_to_h3, Has("Progressive Buff", 6) | HasAllCounts(
             {"Progressive Buff": 4, "Progressive Perk Machine": 1}) | HasAllCounts(
             {"Progressive Buff": 2, "Progressive Perk Machine": 2}))
@@ -86,6 +95,8 @@ def set_all_entrance_rules(world: WKWorld) -> None:
 
     if world.options.Goal_Region > 3:
         world.set_rule(i3_to_a1, Has("Progressive Region", 3))
+        world.set_rule(world.get_entrance("Interlude 3 to Diver"), Has("Progressive Region", 3) & Has("Hadal Diver Access"))
+        world.set_rule(world.get_entrance("Diver to Interlude 4"), Has("Progressive Region", 4))
         world.set_rule(a2_to_a3, Has("Progressive Buff", 9) | HasAllCounts(
             {"Progressive Buff": 7, "Progressive Perk Machine": 1}) | HasAllCounts(
             {"Progressive Buff": 6, "Progressive Perk Machine": 2}))
@@ -136,21 +147,21 @@ def set_all_location_rules(world: WKWorld) -> None:
                           & Has("Progressive Region", count = 2) & Has("Progressive Buff", count = 8)))
 
     expensive_items = [
-        world.get_location("Global: Ornamental Hammer Purchase"),
-        world.get_location("Global: New Gloves Purchase"),
-        world.get_location("Global: Bazaar Access"),
-        world.get_location("Global: Pouch Purchase"),
-        world.get_location("Global: Calming Buddy Purchase"),
-        world.get_location("Global: Work Gloves Purchase"),
-        world.get_location("I4: Wine Vendor"),
-        world.get_location("I3: Rho Altar"),
-        world.get_location("I4: Munitions Printer"),
-        world.get_location("I5: Munitions Printer"),
-        world.get_location("I2: Munitions Printer")
+        "Global: Ornamental Hammer Purchase",
+        "Global: New Gloves Purchase",
+        "Global: Bazaar Access",
+        "Global: Pouch Purchase",
+        "Global: Calming Buddy Purchase",
+        "Global: Work Gloves Purchase",
+        "I4: Wine Vendor",
+        "I3: Rho Altar",
+        "I4: Munitions Printer",
+        "I5: Munitions Printer",
+        "I2: Munitions Printer"
     ]
 
     for item in expensive_items:
-        world.set_rule(item, can_be_rich)
+        set_if_present(world, item, can_be_rich)
     
     if world.options.Include_Training_Sector:
         world.set_rule(world.get_entrance("Training Sector Access"), Has("Mode: Training Sector"))
@@ -177,16 +188,18 @@ def set_completion_condition(world: WKWorld) -> None:
             {"Progressive Buff": 8, "Progressive Perk Machine": 1}) | HasAllCounts(
             {"Progressive Buff": 6, "Progressive Perk Machine": 2})))
         case 5:
-            world.set_completion_rule(Has("Progressive Region", 4) & Has("Progressive Buff", 13) | HasAllCounts(
+            # brackets so every buff combo still needs the regions
+            world.set_completion_rule(Has("Progressive Region", 4) & (Has("Progressive Buff", 13) | HasAllCounts(
             {"Progressive Buff": 12, "Progressive Perk Machine": 1}) | HasAllCounts(
             {"Progressive Buff": 11, "Progressive Perk Machine": 2}) | HasAllCounts(
-            {"Progressive Buff": 9, "Progressive Perk Machine": 3}))
+            {"Progressive Buff": 9, "Progressive Perk Machine": 3})))
         case 6:
-            world.set_completion_rule(Has("Progressive Buff", 15) | HasAllCounts(
+            # final also has to get through every region gate
+            world.set_completion_rule(Has("Progressive Region", 5) & (Has("Progressive Buff", 15) | HasAllCounts(
                 {"Progressive Buff": 14, "Progressive Perk Machine": 1}) | HasAllCounts(
                 {"Progressive Buff": 13, "Progressive Perk Machine": 2}) | HasAllCounts(
                 {"Progressive Buff": 11, "Progressive Perk Machine": 3}) | HasAllCounts(
-                {"Progressive Buff": 10, "Progressive Perk Machine": 4}))
+                {"Progressive Buff": 10, "Progressive Perk Machine": 4})))
 
 
 def set_silos_unlock_rules(world: WKWorld) -> None:
@@ -219,45 +232,45 @@ def set_silos_unlock_rules(world: WKWorld) -> None:
         "Silos: Air Exchange 07",
         "Silos: Air Exchange 10",
         "Silos: Shattered Chambers 07",
-        "M1_Silos_Storage_19"
+        "Silos: Deep Storage 19"
         ]
     silos_4 = [
         "Silos: Deep Storage 17",
         "Silos: Air Exchange 11",
         "Silos: Shattered Chambers 11",
-        "M1_Silos_Storage_20",
-        "M1_Silos_Storage_30",
-        "M1_Silos_Broken_12",
-        "M1_Silos_Broken_13"
+        "Silos: Deep Storage 20",
+        "Silos: Deep Storage 30",
+        "Silos: Shattered Chambers 12",
+        "Silos: Shattered Chambers 13"
     ]
     silos_5 = [
-        "M1_Silos_Storage_21",
-        "M1_Silos_Storage_23",
-        "M1_Silos_Storage_24",
-        "M1_Silos_Storage_26",
-        "M1_Silos_Air_12",
-        "M1_Silos_Air_15",
-        "M1_Silos_Broken_14",
-        "M1_Silos_Broken_15"
+        "Silos: Deep Storage 21",
+        "Silos: Deep Storage 23",
+        "Silos: Deep Storage 24",
+        "Silos: Deep Storage 26",
+        "Silos: Air Exchange 12",
+        "Silos: Air Exchange 15",
+        "Silos: Shattered Chambers 14",
+        "Silos: Shattered Chambers 15"
     ]
     silos_6 = [
-        "M1_Silos_Air_17"
+        "Silos: Air Exchange 17"
     ] #yeah there's just one i'm asking why as well
 
     for name in deep_1:
-        world.set_rule(world.get_location(name), Has("Deep Storage Room Unlocks"))
+        set_if_present(world, name, Has("Deep Storage Room Unlocks"))
     for name in silos_1:
-        world.set_rule(world.get_location(name), Has("Silos Room Unlocks: 1"))
+        set_if_present(world, name, Has("Silos Room Unlocks: 1"))
     for name in silos_2:
-        world.set_rule(world.get_location(name), Has("Silos Room Unlocks: 2"))
+        set_if_present(world, name, Has("Silos Room Unlocks: 2"))
     for name in silos_3:
-        world.set_rule(world.get_location(name), Has("Silos Room Unlocks: 3"))
+        set_if_present(world, name, Has("Silos Room Unlocks: 3"))
     for name in silos_4:
-        world.set_rule(world.get_location(name), Has("Silos Room Unlocks: 4"))
+        set_if_present(world, name, Has("Silos Room Unlocks: 4"))
     for name in silos_5:
-        world.set_rule(world.get_location(name), Has("Silos Room Unlocks: 5"))
+        set_if_present(world, name, Has("Silos Room Unlocks: 5"))
     for name in silos_6:
-        world.set_rule(world.get_location(name), Has("Silos Room Unlocks: 6"))
+        set_if_present(world, name, Has("Silos Room Unlocks: 6"))
 
 
 def set_pipeworks_unlock_rules(world:WKWorld) -> None:
@@ -277,22 +290,22 @@ def set_pipeworks_unlock_rules(world:WKWorld) -> None:
         "Pipeworks: Pipe Organ 08"
     ]
     pipe_3 = [
-        "M2_Pipeworks_Drainage_08",
-        "M2_Pipeworks_Drainage_09",
-        "M2_Pipeworks_Drainage_10",
-        "M2_Pipeworks_Waste_05",
-        "M2_Pipeworks_Organ_09"
+        "Pipeworks: Drainage 08",
+        "Pipeworks: Drainage 09",
+        "Pipeworks: Drainage 10",
+        "Pipeworks: Waste Heap 05",
+        "Pipeworks: Pipe Organ 09"
     ]
     pipe_4 = [
-        "M2_Pipeworks_Drainage_11",
-        "M2_Pipeworks_Drainage_12",
-        "M2_Pipeworks_Organ_10",
-        "M2_Pipeworks_Organ_11"
+        "Pipeworks: Drainage 11",
+        "Pipeworks: Drainage 12",
+        "Pipeworks: Pipe Organ 10",
+        "Pipeworks: Pipe Organ 11"
     ]
     pipe_5 = [
-        "M2_Pipeworks_Drainage_13",
-        "M2_Pipeworks_Drainage_14",
-        "M2_Pipeworks_Waste_06"
+        "Pipeworks: Drainage 13",
+        "Pipeworks: Drainage 14",
+        "Pipeworks: Waste Heap 06"
     ]
     pipe_organism = [
          "Pipeworks: Organism 01",
@@ -303,15 +316,15 @@ def set_pipeworks_unlock_rules(world:WKWorld) -> None:
          "Pipeworks: Organism 06"
     ]
     for name in pipe_1:
-        world.set_rule(world.get_location(name), Has("Pipeworks Room Unlocks: 1"))
+        set_if_present(world, name, Has("Pipeworks Room Unlocks: 1"))
     for name in pipe_2:
-        world.set_rule(world.get_location(name), Has("Pipeworks Room Unlocks: 2"))
+        set_if_present(world, name, Has("Pipeworks Room Unlocks: 2"))
     for name in pipe_3:
-        world.set_rule(world.get_location(name), Has("Pipeworks Room Unlocks: 3"))
+        set_if_present(world, name, Has("Pipeworks Room Unlocks: 3"))
     for name in pipe_4:
-        world.set_rule(world.get_location(name), Has("Pipeworks Room Unlocks: 4"))
+        set_if_present(world, name, Has("Pipeworks Room Unlocks: 4"))
     for name in pipe_5:
-        world.set_rule(world.get_location(name), Has("Pipeworks Room Unlocks: 5"))
+        set_if_present(world, name, Has("Pipeworks Room Unlocks: 5"))
     
 
 def set_habitation_abyss_unlock_rules(world:WKWorld) -> None:
@@ -326,31 +339,31 @@ def set_habitation_abyss_unlock_rules(world:WKWorld) -> None:
         "Habitation: Delta Labs 08"
     ]
     hab_2 = [
-        "M3_Habitation_Lab_09",
-        "M3_Habitation_Lab_12"
+        "Habitation: Delta Labs 09",
+        "Habitation: Delta Labs 12"
     ]
     hab_3 = [
-        "M3_Habitation_Lab_10",
-        "M3_Habitation_Lab_11"
+        "Habitation: Delta Labs 10",
+        "Habitation: Delta Labs 11"
     ]
     abyss_1 = [
-        "M4_Abyss_Transit_04",
-        "M4_Abyss_Transit_06",
-        "M4_Abyss_Handle_02",
-        "M4_Abyss_Garden_05",
-        "M4_Abyss_Garden_06"
+        "Abyss: Transit 04",
+        "Abyss: Transit 06",
+        "Abyss: Handle 02",
+        "Abyss: Hanging Gardens 05",
+        "Abyss: Hanging Gardens 06"
     ]
     if world.options.Goal_Region > 2:
         for name in hab_1:
-            world.set_rule(world.get_location(name), Has("Habitation Room Unlocks: 1"))
+            set_if_present(world, name, Has("Habitation Room Unlocks: 1"))
         for name in hab_2:
-            world.set_rule(world.get_location(name), Has("Habitation Room Unlocks: 2"))
+            set_if_present(world, name, Has("Habitation Room Unlocks: 2"))
         for name in hab_3:
-            world.set_rule(world.get_location(name), Has("Habitation Room Unlocks: 3"))
+            set_if_present(world, name, Has("Habitation Room Unlocks: 3"))
 
     if world.options.Goal_Region > 3:
         for name in abyss_1:
-            world.set_rule(world.get_location(name), Has("Abyss Room Unlocks"))
+            set_if_present(world, name, Has("Abyss Room Unlocks"))
 
 
 def set_challenge_region_rules(world:WKWorld) -> None:

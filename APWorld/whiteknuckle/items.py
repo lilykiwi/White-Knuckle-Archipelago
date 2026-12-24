@@ -31,7 +31,7 @@ ITEM_NAME_TO_ID = {
     "I2: Ration Vendor 2": 0xAA12004,
     "I2: Vendor Upgrade 1": 0xAA12005,
     "I2: Vendor Upgrade 2": 0xAA12006,
-    "I2: Munitions Printer": 0xAA12007
+    "I2: Munitions Printer": 0xAA12007,
 
     "I3: Recycler Upgrade": 0xAA13000,
     "I3: Locker 1": 0xAA13001,
@@ -48,7 +48,7 @@ ITEM_NAME_TO_ID = {
     "I4: Wine Vendor": 0xAA14005,
     "I4: ATM Install": 0xAA14006,
     "I4: Vendor Upgrade": 0xAA14007,
-    "I4: Munitions Printer" 0xAA14008,
+    "I4: Munitions Printer": 0xAA14008,
     
     "I5: Locker 1": 0xAA15000,
     "I5: Locker 2": 0xAA15001,
@@ -192,15 +192,15 @@ DEFAULT_ITEM_CLASSIFICATIONS = {
     "I4: Wine Vendor": ItemClassification.useful,
     "I4: ATM Install": ItemClassification.useful,
     "I4: Vendor Upgrade": ItemClassification.useful,
-    "I4: Munitions Printer": ItemClassification.Useful,
+    "I4: Munitions Printer": ItemClassification.useful,
 
-    "I5: Locker 1": ItemClassification.Useful,
-    "I5: Locker 2": ItemClassification.Useful,
-    "I5: Ration Vendor 1": ItemClassification.Useful,
-    "I5: Ration Vendor 2": ItemClassification.Useful,
-    "I5: ATM": ItemClassification.Useful,
-    "I5: Vendor Upgrade": ItemClassification.Useful,
-    "I5: Munitions Printer": ItemClassification.Useful,
+    "I5: Locker 1": ItemClassification.useful,
+    "I5: Locker 2": ItemClassification.useful,
+    "I5: Ration Vendor 1": ItemClassification.useful,
+    "I5: Ration Vendor 2": ItemClassification.useful,
+    "I5: ATM": ItemClassification.useful,
+    "I5: Vendor Upgrade": ItemClassification.useful,
+    "I5: Munitions Printer": ItemClassification.useful,
     
     "Permanent Extra Roach": ItemClassification.filler,
     "10 Facility Credits": ItemClassification.filler,
@@ -251,17 +251,17 @@ DEFAULT_ITEM_CLASSIFICATIONS = {
     "Rotten Ducts Access": ItemClassification.progression,
     "Hadal Diver Access": ItemClassification.progression,
     
-    "Vendor Unlock: Autopitons": ItemClassification.useful
-    "Vendor Unlock: Blinkeyes": ItemClassification.useful
-    "Vendor Unlock: Explosive Rebars": ItemClassification.useful
-    "Vendor Unlock: Flare gun": ItemClassification.useful
-    "Vendor Unlock: Flares": ItemClassification.useful
-    "Vendor Unlock: Food bar": ItemClassification.useful
-    "Vendor Unlock: 10mm Ammo": ItemClassification.filler
-    "Vendor Unlock: Injector": ItemClassification.useful
-    "Vendor Unlock: Pills": ItemClassification.useful
-    "Vendor Unlock: Grubs": ItemClassification.useful
-    "Vendor Unlock: Grapple Pitons": ItemClassification.useful
+    "Vendor Unlock: Autopitons": ItemClassification.useful,
+    "Vendor Unlock: Blinkeyes": ItemClassification.useful,
+    "Vendor Unlock: Explosive Rebars": ItemClassification.useful,
+    "Vendor Unlock: Flare gun": ItemClassification.useful,
+    "Vendor Unlock: Flares": ItemClassification.useful,
+    "Vendor Unlock: Food bar": ItemClassification.useful,
+    "Vendor Unlock: 10mm Ammo": ItemClassification.filler,
+    "Vendor Unlock: Injector": ItemClassification.useful,
+    "Vendor Unlock: Pills": ItemClassification.useful,
+    "Vendor Unlock: Grubs": ItemClassification.useful,
+    "Vendor Unlock: Grapple Pitons": ItemClassification.useful,
 
     "Trinket: The Beta": ItemClassification.useful,
     "Trinket: Carabiner": ItemClassification.useful,

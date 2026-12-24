@@ -59,7 +59,7 @@ def create_all_regions(world: WKWorld) -> None:
     core_2 = Region("Core 2", world.player, world.multiworld) ## Stress test 2
     core_3 = Region("Core 3", world.player, world.multiworld) ## Mass Production + Stress Test 3
 
-    regions = [challenge_modes, chal_1, chal_2, chal_3, chal_4, chal_5, chal_6, training_sector, sink, chute, global_shop, silos_1, silos_2, silos_3, interlude_1, pipeworks_1, pipeworks_2, pipeworks_3, interlude_2, hab_1, hab_2, hab_3, interlude_3, abyss_1, abyss_2, abyss_3, interlude_4, nest_1, nest_2, nest_3, core_1, core_2, core_3]
+    regions = [duct, diver, challenge_modes, chal_1, chal_2, chal_3, chal_4, chal_5, chal_6, training_sector, sink, chute, global_shop, silos_1, silos_2, silos_3, interlude_1, pipeworks_1, pipeworks_2, pipeworks_3, interlude_2, hab_1, hab_2, hab_3, interlude_3, abyss_1, abyss_2, abyss_3, interlude_4, nest_1, nest_2, nest_3, interlude_5, core_1, core_2, core_3]
 
     world.multiworld.regions += regions
 
@@ -90,6 +90,9 @@ def connect_regions(world: WKWorld) -> None:
     nest_1 = world.get_region("Nest 1") ## Infested Labs
     nest_2 = world.get_region("Nest 2") ## Hot Zone
     nest_3 = world.get_region("Nest 3")
+    interlude_5 = world.get_region("Interlude 5")
+    core_2 = world.get_region("Core 2")
+    core_3 = world.get_region("Core 3")
     core_1 = world.get_region("Core 1")
     
     duct = world.get_region("Duct")

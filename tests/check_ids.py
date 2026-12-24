@@ -1,7 +1,7 @@
 # every id the world can send or expect, checked against the mod's tables
 import re, pathlib
 r = pathlib.Path(__file__).resolve().parent.parent
-cs = (r/'src'/'APItems.cs').read_text(encoding='utf-8-sig')
+cs = (r/'src'/'Archipelago'/'APItems.cs').read_text(encoding='utf-8-sig')
 w = r/'APWorld'/'whiteknuckle'
 def table(f):
     return {n:int(i,16) for n,i in re.findall(r'^\s*"([^"]+)":\s*(0[xX][0-9A-Fa-f]+)',(w/f).read_text(encoding='utf-8-sig'),re.M)}

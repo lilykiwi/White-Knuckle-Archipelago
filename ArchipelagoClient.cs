@@ -1,12 +1,3 @@
-using Archipelago.MultiClient.Net;
-using Archipelago.MultiClient.Net.BounceFeatures.DeathLink;
-using Archipelago.MultiClient.Net.Enums;
-using Archipelago.MultiClient.Net.Exceptions;
-using Archipelago.MultiClient.Net.Helpers;
-using Archipelago.MultiClient.Net.MessageLog.Messages;
-using Archipelago.MultiClient.Net.Models;
-using BepInEx;
-using HarmonyLib;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -17,10 +8,19 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
+using Archipelago.MultiClient.Net;
+using Archipelago.MultiClient.Net.BounceFeatures.DeathLink;
+using Archipelago.MultiClient.Net.Enums;
+using Archipelago.MultiClient.Net.Exceptions;
+using Archipelago.MultiClient.Net.Helpers;
+using Archipelago.MultiClient.Net.MessageLog.Messages;
+using Archipelago.MultiClient.Net.Models;
+using BepInEx;
+using HarmonyLib;
 using UnityEngine;
-using Color = UnityEngine.Color;
 using static CL_GameTracker;
 using static SessionEventModule_SendMessageToModules;
+using Color = UnityEngine.Color;
 
 #pragma warning disable CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
 
@@ -28,7 +28,10 @@ namespace WKRando;
 
 public class ArchipelagoClient
 {
-    private static ArchipelagoSession _session = ArchipelagoSessionFactory.CreateSession("localhost", 38281);
+    private static ArchipelagoSession _session = ArchipelagoSessionFactory.CreateSession(
+        "localhost",
+        38281
+    );
     public static string Servername = "localhost:38281";
     public static string Username = string.Empty;
     public static string Password = string.Empty;
@@ -48,37 +51,39 @@ public class ArchipelagoClient
 
     private static Queue<ItemInfo> _items = [];
     private static List<long> _locationsToSend = [];
-    
 
     private static void NewSession(string server)
     {
         _session = ArchipelagoSessionFactory.CreateSession(server);
         Plugin.ClientOptions.Server = server;
     }
-    
-    //Archipelago connection procedure using Multiclient.net 
-    public static async Task<object> Connect(string server = null, string user = null, string pass = null)
+
+    //Archipelago connection procedure using Multiclient.net
+    public static async Task<object> Connect(
+        string server = null,
+        string user = null,
+        string pass = null
+    )
     {
-        
-        
         if (Connected)
         {
-            CommandConsole.Log($"Already connected to server {Plugin.ClientOptions.Server} as {Plugin.ClientOptions.User}");
+            CommandConsole.Log(
+                $"Already connected to server {Plugin.ClientOptions.Server} as {Plugin.ClientOptions.User}"
+            );
             return null;
         }
-        
-            
+
         Plugin.Logger.LogInfo("Connecting to " + server);
 
         if (server != null && server != Plugin.ClientOptions.Server)
             Plugin.ClientOptions.Server = server;
-        if (user != null && user != Plugin.ClientOptions.User) 
+        if (user != null && user != Plugin.ClientOptions.User)
             Plugin.ClientOptions.User = user;
-        if (pass != null && pass != Plugin.ClientOptions.Password) 
+        if (pass != null && pass != Plugin.ClientOptions.Password)
             Plugin.ClientOptions.Password = pass;
-        
+
         NewSession(Plugin.ClientOptions.Server);
-        
+
         _session.Items.ItemReceived += OnItemReceive;
         _session.MessageLog.OnMessageReceived += OnMessageReceive;
         _session.Socket.ErrorReceived += OnError;
@@ -88,24 +93,28 @@ public class ArchipelagoClient
         APItems.TargetAPDebuffCount = 10;
         APItems.ClearAllFlags();
         APItems.SentLocations.Clear();
-        
+
         LoginResult result;
 
-        
         try
         {
-            result = _session.TryConnectAndLogin("White Knuckle", Plugin.ClientOptions.User, ItemsHandlingFlags.AllItems);
+            result = _session.TryConnectAndLogin(
+                "White Knuckle",
+                Plugin.ClientOptions.User,
+                ItemsHandlingFlags.AllItems
+            );
         }
         catch (Exception e)
         {
             result = new LoginFailure(e.GetBaseException().Message);
         }
 
-        
         if (!result.Successful)
         {
             LoginFailure failure = (LoginFailure)result;
-            CommandConsole.Log($"Failed to Connect to {Plugin.ClientOptions.Server} as {Plugin.ClientOptions.User}:");
+            CommandConsole.Log(
+                $"Failed to Connect to {Plugin.ClientOptions.Server} as {Plugin.ClientOptions.User}:"
+            );
             foreach (string error in failure.Errors)
             {
                 CommandConsole.Log($"    {error}");
@@ -115,17 +124,17 @@ public class ArchipelagoClient
             {
                 CommandConsole.Log($"    {error}");
             }
-            
+
             await Disconnect(true);
             return null;
         }
-        
+
         Connecting = true;
         Connected = true;
-        
+
         var loginSuccess = (LoginSuccessful)result;
         Slot = loginSuccess.Slot;
-        
+
         Seed = _session.RoomState.Seed;
         if (!File.Exists(Path.Combine(Application.persistentDataPath, $"{Seed}_save.json")))
         {
@@ -154,23 +163,24 @@ public class ArchipelagoClient
             Plugin.Logger.LogInfo($"Logged Sent Location ID: {item}");
         }
         Update();
-        
-        
+
         FillOptions(loginSuccess.SlotData);
-        if(!server.IsNullOrWhiteSpace())
+        if (!server.IsNullOrWhiteSpace())
             Plugin.ClientOptions.Server = server;
-        if(!user.IsNullOrWhiteSpace())
+        if (!user.IsNullOrWhiteSpace())
             Plugin.ClientOptions.User = user;
-        if(!pass.IsNullOrWhiteSpace())
+        if (!pass.IsNullOrWhiteSpace())
             Plugin.ClientOptions.Password = pass;
 
         Connecting = false;
-        
-        CommandConsole.Log($"Successfully connected to {Plugin.ClientOptions.Server} as {Plugin.ClientOptions.User}!");
+
+        CommandConsole.Log(
+            $"Successfully connected to {Plugin.ClientOptions.Server} as {Plugin.ClientOptions.User}!"
+        );
         CommandConsole.Log($"   Slot Number: {loginSuccess.Slot}");
-        
+
         Plugin.ClientOptions.SaveOptions();
-        
+
         _connectedBefore = true;
         Deathlinkservice = _session.CreateDeathLinkService();
         Deathlinkservice.OnDeathLinkReceived += DeathLinkHandler.ProcDeathlink;
@@ -178,15 +188,12 @@ public class ArchipelagoClient
         {
             Deathlinkservice.EnableDeathLink();
         }
-        
+
         return null;
     }
 
-    
-    
     public static async Task<object> Disconnect(bool tryReconnect = false)
     {
-        
         if (_session != null)
         {
             _session.Items.ItemReceived -= OnItemReceive;
@@ -200,7 +207,7 @@ public class ArchipelagoClient
                 Deathlinkservice.OnDeathLinkReceived -= DeathLinkHandler.ProcDeathlink;
                 Deathlinkservice = null;
             }
-            
+
             APItems.TargetAPDebuffCount = 10;
             APItems.TrinketSlots = 3;
             APItems.ProgressiveRegions = 0;
@@ -211,10 +218,10 @@ public class ArchipelagoClient
             CL_GameManager.globalRoaches -= APItems.TotalCreditsReceived;
             CL_GameManager.runRoaches -= APItems.TotalRoachesReceived;
         }
-        
+
         Connected = false;
         _goaled = false;
-        
+
         if (_connectedBefore & tryReconnect)
         {
             _reconnectAttempts++;
@@ -249,7 +256,6 @@ public class ArchipelagoClient
                 CommandConsole.Log("AP error, disconnected: " + e.Message);
                 _ = Disconnect();
             }
-            
         }
     }
 
@@ -263,44 +269,48 @@ public class ArchipelagoClient
             }
         }
     }
-    
+
     private static void OnItemReceive(ReceivedItemsHelper helper)
     {
         while (helper.Any())
         {
             _items.Enqueue(helper.DequeueItem());
         }
-        
     }
 
     private static void OnMessageReceive(LogMessage message)
     {
-        CommandConsole.Log($"[{Plugin.ClientOptions.Server}] - {message}"); 
+        CommandConsole.Log($"[{Plugin.ClientOptions.Server}] - {message}");
     }
-    
+
     public static void Say(string[] args)
     {
-        if(Connected) {_session.Say(string.Join(" ", args));}
-        else {CommandConsole.Log("Not currently connected to server");}
+        if (Connected)
+        {
+            _session.Say(string.Join(" ", args));
+        }
+        else
+        {
+            CommandConsole.Log("Not currently connected to server");
+        }
     }
 
     public static void TryQueueLocation(long itemID)
     {
         _locationsToSend.Add(itemID);
     }
-    
+
     private static void CheckReceivedItems()
     {
-        
-        if(_items.Any() && Connected)
+        if (_items.Any() && Connected)
         {
             ItemInfo item = _items.Dequeue();
-            
+
             APItems.UpdateFromItem(item);
-            CommandConsole.Log($"Received item: {item.ItemDisplayName} from {item.LocationName} in game {item.LocationGame}");
-            
+            CommandConsole.Log(
+                $"Received item: {item.ItemDisplayName} from {item.LocationName} in game {item.LocationGame}"
+            );
         }
-        
     }
 
     public static void Goal()
@@ -308,7 +318,12 @@ public class ArchipelagoClient
         if (_goaled)
             return;
         // record when and where, so early goals can be traced
-        Plugin.Logger.LogInfo("Sending goal. Goal area: " + Plugin.APOptions.GoalArea + Environment.NewLine + Environment.StackTrace);
+        Plugin.Logger.LogInfo(
+            "Sending goal. Goal area: "
+                + Plugin.APOptions.GoalArea
+                + Environment.NewLine
+                + Environment.StackTrace
+        );
         _session.SetGoalAchieved();
         _goaled = true;
     }
@@ -332,41 +347,48 @@ public class ArchipelagoClient
                     }
                 }
                 ShowSentItemPopup(locationsToSend);
-                
             }
             catch (ArchipelagoSocketClosedException e)
             {
                 Plugin.Logger.LogError(e.ToString());
                 Disconnect();
             }
-            
         }
     }
 
     private static async Task ShowSentItemPopup(List<long> locationsToSend)
     {
-        Dictionary<long, ScoutedItemInfo> infos = await _session.Locations.ScoutLocationsAsync(locationsToSend.ToArray());
+        Dictionary<long, ScoutedItemInfo> infos = await _session.Locations.ScoutLocationsAsync(
+            locationsToSend.ToArray()
+        );
         foreach (long l in locationsToSend)
         {
-            if (infos.ContainsKey(l) && infos[l].Player.Name != Plugin.ClientOptions.User && !Connecting)
+            if (
+                infos.ContainsKey(l)
+                && infos[l].Player.Name != Plugin.ClientOptions.User
+                && !Connecting
+            )
                 CL_ProgressionManager.ShowUnlockPopup(
-                    APItems.SpriteFromPath($"WKRando/Assets/Archipelago_{
+                    APItems.SpriteFromPath(
+                        $"WKRando/Assets/Archipelago_{
                         // items can have more than one flag
                         infos[l].Flags switch {
                             var x when x.HasFlag(ItemFlags.Advancement) => "Progression_Icon",
                             var x when x.HasFlag(ItemFlags.Trap) => "Trap_Icon",
                             var x when x.HasFlag(ItemFlags.NeverExclude) => "Icon",
                             _ => "Filler_Icon" }
-                    }.png"), 
-                    "Sent Item:", 
-                    $"{infos[l].ItemDisplayName} for {infos[l].Player} from {infos[l].LocationDisplayName}", 
+                    }.png"
+                    ),
+                    "Sent Item:",
+                    $"{infos[l].ItemDisplayName} for {infos[l].Player} from {infos[l].LocationDisplayName}",
                     infos[l].Flags switch
                     {
-                        var x when x.HasFlag(ItemFlags.Advancement) => new Color(0.5f,0.5f,0f),
-                        var x when x.HasFlag(ItemFlags.Trap) => new Color(0.5f,0f,0f),
-                        var x when x.HasFlag(ItemFlags.NeverExclude) => new Color(0.3f,0f,0.5f),
-                        _ => new Color(0.2f,0.2f,0.2f)
-                    });
+                        var x when x.HasFlag(ItemFlags.Advancement) => new Color(0.5f, 0.5f, 0f),
+                        var x when x.HasFlag(ItemFlags.Trap) => new Color(0.5f, 0f, 0f),
+                        var x when x.HasFlag(ItemFlags.NeverExclude) => new Color(0.3f, 0f, 0.5f),
+                        _ => new Color(0.2f, 0.2f, 0.2f),
+                    }
+                );
         }
     }
 
@@ -374,7 +396,7 @@ public class ArchipelagoClient
     {
         Plugin.Logger.LogError(exception.ToString());
         CommandConsole.Log("AP " + message);
-        
+
         Disconnect();
     }
 
@@ -382,13 +404,13 @@ public class ArchipelagoClient
     {
         Plugin.Logger.LogError("AP " + message);
         CommandConsole.Log("AP " + message);
-        
+
         Disconnect();
     }
 
     private static void FixSendQueue()
     {
-        for (int i = 0; i < _locationsToSend.Count; i++) 
+        for (int i = 0; i < _locationsToSend.Count; i++)
         {
             if (APItems.SentLocations.Contains(_locationsToSend[i]))
             {
@@ -396,71 +418,91 @@ public class ArchipelagoClient
             }
         }
     }
-    
+
     private static void FillOptions(Dictionary<string, object> slotData)
     {
         string slotDataLogger = "";
         foreach (string I in slotData.Keys)
         {
-            slotDataLogger += $"{I}: {slotData[I]}\n"; 
+            slotDataLogger += $"{I}: {slotData[I]}\n";
         }
         Plugin.Logger.LogInfo(slotDataLogger);
-        Plugin.Logger.LogInfo(Convert.ToString((bool)_session.DataStorage[Scope.Slot, "ConnectedOnce"]));
+        Plugin.Logger.LogInfo(
+            Convert.ToString((bool)_session.DataStorage[Scope.Slot, "ConnectedOnce"])
+        );
 
         _session.DataStorage[Scope.Slot, "ConnectedOnce"].Initialize(false); // sets it to be SOMETHING
         // done first as otherwise itd not log if there's any error
         // defaults to the value on the right of the conditional if no key is present
-        
+
         // Standard options to handle the general stuff
-        Plugin.APOptions.StartingDebuffs = slotData.TryGetValue("Starting_Debuffs", out object value) ? Convert.ToInt32(value) : 10;
+        Plugin.APOptions.StartingDebuffs = slotData.TryGetValue(
+            "Starting_Debuffs",
+            out object value
+        )
+            ? Convert.ToInt32(value)
+            : 10;
         APItems.TargetAPDebuffCount -= 10 - Plugin.APOptions.StartingDebuffs;
-        Plugin.APOptions.StartingTrinketSlots = slotData.TryGetValue("Starting_Trinket_Slots", out object value1) ? Convert.ToInt32(value1) : 1;
-        APItems.TrinketSlots += 3-Plugin.APOptions.StartingTrinketSlots;
+        Plugin.APOptions.StartingTrinketSlots = slotData.TryGetValue(
+            "Starting_Trinket_Slots",
+            out object value1
+        )
+            ? Convert.ToInt32(value1)
+            : 1;
+        APItems.TrinketSlots += 3 - Plugin.APOptions.StartingTrinketSlots;
         //Currently unimplemented option to enable all trinkets
-        Plugin.APOptions.EnableAllTrinkets = slotData.TryGetValue("Enable_Trinket_Randomization", out object value2) && Convert.ToBoolean(value2);
-        Plugin.APOptions.SetGoalArea(slotData.TryGetValue("Goal_Region", out object value3) ? Convert.ToInt32(value3) : 3);
-        Plugin.APOptions.ShowScoutedItemNames = slotData.TryGetValue("Show_Scouted_Item_Names", out object value5) && Convert.ToBoolean(value5);
-        
-        if(slotData.TryGetValue("Include_Challenge_Modes", out object value4))
-            Plugin.APOptions.ChallengesEnabled = (int) value4 == 1;
-        
+        Plugin.APOptions.EnableAllTrinkets =
+            slotData.TryGetValue("Enable_Trinket_Randomization", out object value2)
+            && Convert.ToBoolean(value2);
+        Plugin.APOptions.SetGoalArea(
+            slotData.TryGetValue("Goal_Region", out object value3) ? Convert.ToInt32(value3) : 3
+        );
+        Plugin.APOptions.ShowScoutedItemNames =
+            slotData.TryGetValue("Show_Scouted_Item_Names", out object value5)
+            && Convert.ToBoolean(value5);
+
+        if (slotData.TryGetValue("Include_Challenge_Modes", out object value4))
+            Plugin.APOptions.ChallengesEnabled = (int)value4 == 1;
 
         Plugin.ClientOptions.LoadOptions();
 
         if (!_session.DataStorage[Scope.Slot, "ConnectedOnce"])
         {
             Plugin.Logger.LogInfo("First connection detecting, setting any client data");
-            SetClientOptions(slotData); 
+            SetClientOptions(slotData);
         }
 
         _session.DataStorage[Scope.Slot, "ConnectedOnce"] = true; //causes client settings to not be changed upon future connections
-        
-        
     }
-    
 
-
-    public static async Task<List<ScoutedItemInfo>> ScoutItemDescriptionFromID(long[] ids, bool hint)
+    public static async Task<List<ScoutedItemInfo>> ScoutItemDescriptionFromID(
+        long[] ids,
+        bool hint
+    )
     {
         // only ask about locations that exist in this world
         long[] known = ids.Where(id => _session.Locations.AllLocations.Contains(id)).ToArray();
-        Dictionary<long, ScoutedItemInfo> scouted = await _session.Locations.ScoutLocationsAsync(hint, known);
+        Dictionary<long, ScoutedItemInfo> scouted = await _session.Locations.ScoutLocationsAsync(
+            hint,
+            known
+        );
         // same order as ids, null where there's no result
-        return ids.Select(id => scouted.TryGetValue(id, out ScoutedItemInfo info) ? info : null).ToList();
+        return ids.Select(id => scouted.TryGetValue(id, out ScoutedItemInfo info) ? info : null)
+            .ToList();
     }
 
     public static void SetClientOptions(string[] args)
     {
         SetClientOptions(_slotData);
     }
-    
+
     public static void SetClientOptions(Dictionary<string, object> slotData)
     {
         //Deathlink
         try
         {
             // why isnt this a switch block?? fuck if i know but it stopped working when i tried it
-            // did it have a default block oh well it shouldn't matter too too much 
+            // did it have a default block oh well it shouldn't matter too too much
             if (Convert.ToInt32(slotData["Deathlink"]) == 0)
             {
                 Plugin.ClientOptions.EnableDeathlink();
@@ -469,17 +511,27 @@ public class ArchipelagoClient
             {
                 Plugin.ClientOptions.DisableDeathlink();
             }
-        } catch { Plugin.Logger.LogInfo("Deathlink not found, skipping"); }
-        
+        }
+        catch
+        {
+            Plugin.Logger.LogInfo("Deathlink not found, skipping");
+        }
+
         //Deathlink Amnesty
         try
         {
             if (Convert.ToInt32(slotData["Deathlink_Amnesty"]) != 0)
             {
-                Plugin.ClientOptions.DeathlinkAmnesty = Convert.ToInt32(slotData["deathlink_amnesty"]);
+                Plugin.ClientOptions.DeathlinkAmnesty = Convert.ToInt32(
+                    slotData["deathlink_amnesty"]
+                );
             }
-        } catch { Plugin.Logger.LogInfo("Deathlink amnesty not found, skipping"); }
-        
+        }
+        catch
+        {
+            Plugin.Logger.LogInfo("Deathlink amnesty not found, skipping");
+        }
+
         //Free Disk Vendors
         try
         {
@@ -491,18 +543,36 @@ public class ArchipelagoClient
             {
                 Plugin.ClientOptions.FreeDiskVendors = false;
             }
-        } catch { Plugin.Logger.LogInfo("Disk Vendor Cost not found, skipping"); }
-        
-        try { Plugin.ClientOptions.UnsentRoomWeightMultiplier = Convert.ToSingle(slotData["Room_Weight_Multiplier"]); } 
-        catch { Plugin.Logger.LogInfo("Room Weight Multiplier not found, skipping"); }
-        
-        
+        }
+        catch
+        {
+            Plugin.Logger.LogInfo("Disk Vendor Cost not found, skipping");
+        }
+
+        try
+        {
+            Plugin.ClientOptions.UnsentRoomWeightMultiplier = Convert.ToSingle(
+                slotData["Room_Weight_Multiplier"]
+            );
+        }
+        catch
+        {
+            Plugin.Logger.LogInfo("Room Weight Multiplier not found, skipping");
+        }
+
         //Sets Seed value for the save
         Plugin.ClientOptions.ServerSeed = _session.RoomState.Seed;
-        
+
         Plugin.ClientOptions.SaveOptions();
-        if (Plugin.ClientOptions.Deathlink) {Deathlinkservice.EnableDeathLink();}
+        if (Plugin.ClientOptions.Deathlink)
+        {
+            Deathlinkservice.EnableDeathLink();
+        }
     }
 
-    public event DeathLinkService.DeathLinkReceivedHandler OnDeathLinkReceived { add { } remove { } }
+    public event DeathLinkService.DeathLinkReceivedHandler OnDeathLinkReceived
+    {
+        add { }
+        remove { }
+    }
 }

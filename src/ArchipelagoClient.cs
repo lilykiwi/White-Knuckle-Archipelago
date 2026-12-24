@@ -3,10 +3,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
-using System.Linq.Expressions;
-using System.Numerics;
-using System.Runtime.CompilerServices;
-using System.Threading;
 using System.Threading.Tasks;
 using Archipelago.MultiClient.Net;
 using Archipelago.MultiClient.Net.BounceFeatures.DeathLink;
@@ -16,10 +12,7 @@ using Archipelago.MultiClient.Net.Helpers;
 using Archipelago.MultiClient.Net.MessageLog.Messages;
 using Archipelago.MultiClient.Net.Models;
 using BepInEx;
-using HarmonyLib;
 using UnityEngine;
-using static CL_GameTracker;
-using static SessionEventModule_SendMessageToModules;
 using Color = UnityEngine.Color;
 
 #pragma warning disable CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed

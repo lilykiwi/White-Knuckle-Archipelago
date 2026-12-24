@@ -2,9 +2,7 @@
 using System.IO;
 using System.Linq;
 using Archipelago.MultiClient.Net.Models;
-using Unity.TLS.LowLevel;
 using UnityEngine;
-using UnityEngine.UI;
 using Color = UnityEngine.Color;
 
 namespace WKRando;

@@ -1,13 +1,13 @@
 # every id the world can send or expect, checked against the mod's tables
 import re, pathlib
 r = pathlib.Path(__file__).resolve().parent.parent
-cs = (r/'APItems.cs').read_text(encoding='utf-8-sig')
+cs = (r/'src'/'APItems.cs').read_text(encoding='utf-8-sig')
 w = r/'APWorld'/'whiteknuckle'
 def table(f):
     return {n:int(i,16) for n,i in re.findall(r'^\s*"([^"]+)":\s*(0[xX][0-9A-Fa-f]+)',(w/f).read_text(encoding='utf-8-sig'),re.M)}
 items, locs = table('items.py'), table('locations.py')
 def block(name):
-    m = re.search(rf'\b{name}\b\s*=\s*new[^\n]*\s*\{{(.*?)\n\s*\}};', cs, re.S)
+    m = re.search(rf'\b{name}\b\s*=\s*new[^{{;]*\{{(.*?)\n\s*\}};', cs, re.S)
     return '\n'.join(l for l in m[1].splitlines() if not l.strip().startswith('//'))
 def byid(name): return {int(i,16):v for i,v in re.findall(r'\[(0[xX][0-9A-Fa-f]+)\]\s*=\s*"([^"]+)"', block(name))}
 def keys(name): return re.findall(r'\["([^"]+)"\]\s*=', block(name))
@@ -34,7 +34,7 @@ for n,i in items.items():
         if i not in mode: bad.append((n,hex(i),'no mode entry: CRASH'))
     elif i not in cases: bad.append((n,hex(i),'does nothing'))
 sendable = set(vals('RoomNameToAP').values()) | set(vals('FullFacilityUpgradetoAP').values()) | set(vals('ChallengeMedaltoAPID').values())
-extra = {int(x,16) for f in r.glob('*.cs') for x in re.findall(r'TryQueueLocation\((0[xX][0-9A-Fa-f]+)', f.read_text(encoding='utf-8-sig'))}
+extra = {int(x,16) for f in (r/'src').glob('*.cs') for x in re.findall(r'TryQueueLocation\((0[xX][0-9A-Fa-f]+)', f.read_text(encoding='utf-8-sig'))}
 dupn = [k for k in keys('RoomNameToAP') if keys('RoomNameToAP').count(k)>1]
 print('items:', len(items), ' locations:', len(locs))
 print('item problems:'); [print('  ',*b) for b in bad]
